@@ -1,0 +1,107 @@
+# Plan de trabajo de VisitaTec
+
+> Documento vivo. Es la fuente de verdad del progreso: al terminar una tarea se marca aquí, en el mismo PR que la cierra.
+
+**Meta:** MVP desplegado, con documentación y pruebas, en 4 a 6 semanas.
+**Estimación por tamaño:** S ≈ medio día, M ≈ 1 a 2 días, L ≈ 3 días o más.
+**Referencias:** historias en [`historias-de-usuario.md`](./historias-de-usuario.md), requisitos en [`requisitos.md`](./requisitos.md).
+
+## Cómo trabajar cada tarea con el agente
+
+1. Rama nueva desde `main`: `feat/<tarea>`.
+2. Modo **Plan**: pedir que proponga el enfoque y los archivos que tocará. Revisar antes de aprobar.
+3. Modo **Work**: fijar el objetivo con `/goal`, por ejemplo:
+   `/goal Implementar HU-11a: servicio transaccional de inscripción con pruebas de los criterios de aceptación. Terminar cuando lint, tipos y pruebas pasen.`
+4. Revisar los cambios (diff) y las pruebas antes de hacer commit.
+5. PR, CI en verde, *squash merge*, marcar la casilla aquí.
+6. Si la sesión se alarga, usar `/relay` para continuar en una sesión nueva sin perder el estado.
+
+---
+
+## Fase 0: Cimientos (semana 1)
+
+- [ ] **0.1** Repositorio público en GitHub: README inicial, licencia, `.gitignore`, `.env.example`, protección de `main`. Copiar `docs/` y `schema.dbml`.
+- [ ] **0.2** `AGENTS.md` en la raíz y reglas del repositorio de Codewhale (`.codewhale/constitution.json`, generado con `/setup` y revisado).
+- [ ] **0.3** ADR 0001 (Drizzle, ya redactado) y ADR 0002 (autenticación: sesión con cookie o JWT, a decidir).
+- [ ] **0.4** **T-01** Entorno local: `docker compose` con PostgreSQL, esqueleto de backend (Express + TS) con `GET /health`, esqueleto de frontend (Vite + React + TS + Tailwind).
+- [ ] **0.5** Esquema Drizzle: tablas, enums, `CHECK` e índice único parcial según `schema.dbml`. Primera migración generada y aplicada.
+- [ ] **0.6** **T-03** Seed: admin inicial, coordinadores, estudiantes y empresas ficticios.
+- [ ] **0.7** **T-02** CI en GitHub Actions: lint, tipos y pruebas en cada PR, contra PostgreSQL real.
+- [ ] **0.8** Prueba que verifica las restricciones de base de datos (`CHECK` e índice parcial rechazan datos inválidos).
+
+**Hecho cuando:** `docker compose up` levanta todo, CI está en verde y existe al menos una prueba de integración contra la base real.
+
+## Fase 1: Identidad (semana 1 a 2)
+
+- [ ] **1.1** HU-01 Registro de estudiante (RF-01, RNF-04).
+- [ ] **1.2** HU-02 Inicio y cierre de sesión, con límite de peticiones (RF-02, RNF-07).
+- [ ] **1.3** HU-03 Middleware de autenticación y autorización por rol, con pruebas por rol y endpoint (RF-03, RNF-05).
+- [ ] **1.4** HU-04 Admin gestiona coordinadores (RF-04).
+- [ ] **1.5** Pantallas: registro, inicio de sesión y navegación según rol.
+- [ ] **1.6** `docs/roles-y-permisos.md`: matriz rol × recurso.
+
+## Fase 2: Catálogo (semana 2 a 3)
+
+- [ ] **2.1** HU-07 CRUD de empresas (RF-07).
+- [ ] **2.2** HU-08 Crear visita en borrador (RF-08).
+- [ ] **2.3** HU-09a Editar visita y validar cupo mínimo (RF-10).
+- [ ] **2.4** HU-09b Máquina de estados de la visita, incluida la cancelación en cascada (RF-09, RN-06).
+- [ ] **2.5** Filtro por propietario reutilizable (RN-09) con pruebas de acceso entre coordinadores.
+- [ ] **2.6** HU-10 Listado y filtros de visitas para estudiantes (RF-11).
+- [ ] **2.7** Pantallas de coordinador (empresas y visitas) y de estudiante (catálogo y detalle).
+
+## Fase 3: Núcleo del negocio (semana 3 a 4)
+
+> Es la parte de mayor valor del proyecto. Se hace con calma y con pruebas primero.
+
+- [ ] **3.1** HU-11a Servicio transaccional de inscripción: bloqueo de la visita, cupo, lista de espera, validaciones (RF-12, RF-13, RN-01 a RN-03).
+- [ ] **3.2** **Prueba de concurrencia** de 50 inscripciones simultáneas al último cupo (RNF-02).
+- [ ] **3.3** HU-11b Endpoint y pantalla de inscripción.
+- [ ] **3.4** HU-12a Cancelación con límite de horas y promoción automática desde la lista de espera, todo en una transacción (RF-14, RF-15, RN-04, RN-05).
+- [ ] **3.5** HU-12b Pruebas: reordenamiento de la cola, cancelación desde la espera, cancelación fuera de plazo.
+- [ ] **3.6** HU-13 "Mis inscripciones" con posición en la lista de espera (RF-16).
+- [ ] **3.7** ADR 0003: estrategia de concurrencia (bloqueo pesimista y alternativas descartadas).
+
+## Fase 4: Operación (semana 4 a 5)
+
+- [ ] **4.1** HU-15 Inscritos de una visita (confirmados y en espera), respetando RN-09 (RF-18).
+- [ ] **4.2** HU-16 Marcar asistencia con sus validaciones (RF-19, RN-07).
+- [ ] **4.3** HU-17 Exportar CSV con codificación compatible con Excel (RF-20).
+- [ ] **4.4** Pantallas de gestión de visita: inscritos, asistencia y exportación.
+
+## Fase 5: Despliegue y presentación (semana 5 a 6)
+
+- [ ] **5.1** **T-04** Despliegue automático desde `main`: frontend (Vercel, Netlify o Cloudflare Pages), backend (Render) y base de datos (Neon). Variables de entorno configuradas.
+- [ ] **5.2** Indicador de carga por arranque en frío del backend (RNF-03).
+- [ ] **5.3** **T-05** API documentada con OpenAPI en `/docs` (RNF-14).
+- [ ] **5.4** Documentación restante: `arquitectura.md` (Mermaid), `pruebas.md`, `despliegue.md`, `seguridad.md`.
+- [ ] **5.5** Revisión de accesibilidad y vista móvil de las pantallas principales (RNF-15, RNF-16).
+- [ ] **5.6** README final: descripción, demo, capturas o GIF, stack, cómo correrlo, enlaces a la documentación.
+- [ ] **5.7** Credenciales de demostración documentadas (datos ficticios) y repositorio fijado (*pin*) en el perfil de GitHub.
+- [ ] **5.8** Actualizar el CV con el proyecto, el enlace a la demo y al repositorio.
+
+## Fase 6: Deseables y opcionales (si hay tiempo)
+
+- [ ] **6.1** HU-05 Editar perfil y contraseña (S).
+- [ ] **6.2** HU-14 Evitar inscripciones traslapadas (S).
+- [ ] **6.3** HU-18 Reporte general para admin (S).
+- [ ] **6.4** HU-19 Exportación a PDF (C).
+- [ ] **6.5** HU-20 Bitácora de acciones (C).
+- [ ] **6.6** HU-06 Recuperar contraseña (C, junto con notificaciones por correo de v2).
+
+---
+
+## Decisiones pendientes
+
+| Tema | Estado | Se decide en |
+|---|---|---|
+| ORM | Decidido: Drizzle (ADR 0001) | 0.3 |
+| Autenticación: sesión con cookie o JWT | Pendiente | 0.3 (ADR 0002) |
+| Gestor de paquetes (npm o pnpm) y estructura (dos carpetas o monorepo) | Pendiente | 0.4 |
+| Idioma del README | Pendiente | 5.6 |
+
+## Bitácora de avance
+
+| Fecha | Fase | Avance | Notas |
+|---|---|---|---|
+| 2026-12-14 | Planificación | Requisitos, historias, modelo de datos, AGENTS.md y plan listos. | |

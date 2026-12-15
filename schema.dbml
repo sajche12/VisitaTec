@@ -1,0 +1,132 @@
+// VisitaTec: esquema de base de datos (PostgreSQL)
+// Pega este archivo completo en https://dbdiagram.io/d para ver el diagrama.
+// Documentación detallada: docs/base-de-datos.md
+
+Project visitatec {
+  database_type: 'PostgreSQL'
+  Note: 'Plataforma para gestionar visitas técnicas. Nombres de tablas y columnas en inglés, documentación en español.'
+}
+
+// ---------------------------------------------------------------
+// Enumeraciones
+// ---------------------------------------------------------------
+
+Enum user_role {
+  student
+  coordinator
+  admin
+}
+
+Enum visit_status {
+  draft [note: 'Borrador, no visible para estudiantes']
+  published [note: 'Acepta inscripciones']
+  closed [note: 'Ya no acepta inscripciones, aún no se realiza']
+  finished [note: 'Visita realizada']
+  cancelled [note: 'Cancelada, cancela todas sus inscripciones activas']
+}
+
+Enum enrollment_status {
+  confirmed [note: 'Ocupa un cupo']
+  waitlisted [note: 'En lista de espera, orden por requested_at']
+  cancelled [note: 'Cancelada por el estudiante o por cancelación de la visita']
+  attended [note: 'Asistió. Sigue ocupando cupo']
+  absent [note: 'No asistió. Sigue ocupando cupo']
+}
+
+// ---------------------------------------------------------------
+// Tablas
+// ---------------------------------------------------------------
+
+Table users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  full_name varchar(150) [not null]
+  email varchar(255) [not null, unique, note: 'Se guarda normalizado a minúsculas']
+  university_id varchar(20) [unique, note: 'Carnet. Obligatorio si role es student']
+  password_hash varchar(255) [not null, note: 'argon2 o bcrypt. Nunca se expone en la API']
+  role user_role [not null, default: 'student']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Note: 'CHECK: si role es student, university_id no puede ser nulo.'
+}
+
+Table companies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null, unique]
+  sector varchar(100) [not null]
+  address varchar(255)
+  contact_name varchar(150)
+  contact_email varchar(255)
+  contact_phone varchar(30)
+  is_active boolean [not null, default: true]
+  created_by uuid [not null, ref: > users.id]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Note: 'Catálogo compartido entre coordinadores.'
+}
+
+Table visits {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null, ref: > companies.id]
+  created_by uuid [not null, ref: > users.id, note: 'Coordinador propietario (RN-09)']
+  title varchar(150) [not null]
+  description text
+  requirements text
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null]
+  registration_deadline timestamptz [not null]
+  capacity integer [not null, note: 'CHECK capacity > 0']
+  cancellation_hours_limit integer [not null, default: 24, note: 'CHECK >= 0. Horas antes de la visita hasta las que se puede cancelar (RN-05)']
+  status visit_status [not null, default: 'draft']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (status, starts_at) [name: 'ix_visits_status_starts_at']
+    created_by [name: 'ix_visits_created_by']
+    company_id [name: 'ix_visits_company_id']
+  }
+
+  Note: 'CHECK: ends_at > starts_at y registration_deadline <= starts_at.'
+}
+
+Table enrollments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  visit_id uuid [not null, ref: > visits.id]
+  student_id uuid [not null, ref: > users.id]
+  status enrollment_status [not null]
+  requested_at timestamptz [not null, default: `now()`, note: 'Define el orden de la lista de espera (RN-04)']
+  confirmed_at timestamptz
+  cancelled_at timestamptz
+  attendance_marked_by uuid [ref: > users.id]
+  attendance_marked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (visit_id, student_id) [name: 'uq_enrollments_active_per_student_visit', note: 'En SQL real es UNIQUE PARCIAL: WHERE status <> cancelled (RF-13). dbdiagram no soporta índices parciales.']
+    (visit_id, status, requested_at) [name: 'ix_enrollments_visit_status_requested']
+    (student_id, status) [name: 'ix_enrollments_student_status']
+  }
+
+  Note: 'La asistencia vive aquí (attended / absent), no en una tabla aparte, porque es 1 a 1 con la inscripción.'
+}
+
+Table audit_log {
+  id bigint [pk, increment]
+  actor_id uuid [ref: > users.id, note: 'Nulo si la acción la hizo el sistema']
+  action varchar(60) [not null, note: 'Ejemplo: visit.cancelled, user.role_changed']
+  entity varchar(40) [not null]
+  entity_id uuid [not null]
+  details jsonb
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (entity, entity_id) [name: 'ix_audit_log_entity']
+    created_at [name: 'ix_audit_log_created_at']
+  }
+
+  Note: 'Opcional (prioridad C, RF-23). Solo inserciones, nunca se edita.'
+}
