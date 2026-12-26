@@ -13,20 +13,22 @@ Plataforma web para gestionar visitas técnicas: los coordinadores publican visi
 
 ## Stack
 
+- **Estructura:** monorepo ligero de **dos carpetas** (`/backend` y `/frontend`), cada una con su propio `package.json`; sin gestor de workspaces. Gestor de paquetes: **npm**.
 - **Frontend** (`/frontend`): React + Vite + TypeScript + Tailwind.
 - **Backend** (`/backend`): Node.js + Express + TypeScript.
+- **Autenticación:** **JWT** (access token corto enviado en `Authorization: Bearer`), según ADR 0002.
 - **Base de datos:** PostgreSQL con **Drizzle ORM** y `drizzle-kit` para migraciones.
 - **Validación:** Zod. **Pruebas:** Vitest (backend y frontend).
 - **Local:** `docker compose up` levanta PostgreSQL y los servicios.
+- **Idioma del README:** español.
 
 ## Comandos
 
-> Se confirman al terminar la tarea T-01 (entorno local). Hasta entonces, no inventes comandos: léelos de `package.json`.
+> Se confirman al terminar la tarea T-01 (entorno local): **pendientes de verificación** de `npm install`, `lint`, `typecheck` y `test` en `/backend` y `/frontend` (el registro npm no fue accesible desde el entorno del agente). Los comandos de abajo son los declarados en cada `package.json`.
 
-- Instalar: `npm install` (en `/backend` y `/frontend`)
-- Pruebas: `npm test`
-- Lint y tipos: `npm run lint && npm run typecheck`
-- Migraciones: `npm run db:generate` y `npm run db:migrate`
+- Instalar y levantar todo: `cp .env.example .env` y `docker compose up` (no verificado por el agente).
+- Migraciones: `npm run db:generate` y `npm run db:migrate` (llegan en la tarea 0.5).
+- En `/backend` y `/frontend`: `npm install` una vez, luego `npm run dev`, `npm run build`, `npm test`, `npm run lint`, `npm run typecheck` (no verificados aún).
 
 ## Flujo de Git (GitHub Flow)
 
@@ -41,6 +43,7 @@ Plataforma web para gestionar visitas técnicas: los coordinadores publican visi
 - **Autorización siempre en el backend**, nunca solo ocultando botones. Roles: `student`, `coordinator`, `admin`.
 - **RN-09:** un coordinador solo accede a las visitas con `created_by` igual a su id. Esto se aplica en **un solo lugar** reutilizable (no copiar el filtro en cada endpoint). Si intenta acceder a una visita ajena, responde `404`.
 - Capas: rutas (HTTP) → servicios (reglas de negocio) → acceso a datos. La lógica de negocio vive en servicios, no en rutas ni en componentes.
+- El backend valida el **JWT** en un middleware de autenticación y luego autoriza por rol (RF-03). El token se envía en `Authorization: Bearer`. Verifica `is_active` en la base de datos, no solo la firma. Nunca pongas `password_hash` en el payload.
 - Errores con códigos HTTP correctos y mensajes claros. Nunca devuelvas `password_hash`.
 - Código, nombres, commits y comentarios en **inglés**. Documentación en **español**.
 
