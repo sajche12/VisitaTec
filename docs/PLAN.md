@@ -22,8 +22,8 @@
 
 - [ ] **0.1** Repositorio público en GitHub: README inicial, licencia, `.gitignore`, `.env.example`, protección de `main`. Copiar `docs/` y `schema.dbml`.
 - [ ] **0.2** `AGENTS.md` en la raíz y reglas del repositorio de Codewhale (`.codewhale/constitution.json`, generado con `/setup` y revisado).
-- [ ] **0.3** ADR 0001 (Drizzle, ya redactado) y ADR 0002 (autenticación con JWT, ya redactado).
-- [ ] **0.4** **T-01** Entorno local: `docker compose` con PostgreSQL, esqueleto de backend (Express + TS) con `GET /health`, esqueleto de frontend (Vite + React + TS + Tailwind).
+- [x] **0.3** ADR 0001 (Drizzle, ya redactado) y ADR 0002 (autenticación con JWT, ya redactado).
+- [x] **0.4** **T-01** Entorno local: `docker compose` con PostgreSQL, esqueleto de backend (Express + TS) con `GET /health`, esqueleto de frontend (Vite + React + TS + Tailwind).
 - [ ] **0.5** Esquema Drizzle: tablas, enums, `CHECK` e índice único parcial según `schema.dbml`. Primera migración generada y aplicada.
 - [ ] **0.6** **T-03** Seed: admin inicial, coordinadores, estudiantes y empresas ficticios.
 - [ ] **0.7** **T-02** CI en GitHub Actions: lint, tipos y pruebas en cada PR, contra PostgreSQL real.
