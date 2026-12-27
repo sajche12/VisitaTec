@@ -7,7 +7,7 @@ export function getApiUrl(): string {
 }
 
 export async function fetchHealth(signal?: AbortSignal): Promise<boolean> {
-  const response = await fetch(`${getApiUrl()}/health`, { signal });
+  const response = await fetch(`${getApiUrl()}/health`, signal ? { signal } : undefined);
 
   if (!response.ok) {
     return false;
