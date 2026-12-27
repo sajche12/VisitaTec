@@ -4,9 +4,16 @@ import { z } from 'zod';
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535),
   CORS_ORIGIN: z.string().url(),
+  DATABASE_URL: z.string().min(1),
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+const databaseUrlSchema = z.object({
+  DATABASE_URL: z.string().min(1),
+});
+
+export type DatabaseUrlEnv = z.infer<typeof databaseUrlSchema>;
 
 /**
  * Parses and validates the process environment.
@@ -14,7 +21,19 @@ export type Env = z.infer<typeof envSchema>;
  * process fails fast at startup instead of running half-configured.
  */
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  return parseWith(envSchema, source);
+}
+
+/**
+ * Parses only `DATABASE_URL`, for tools that talk to the database without
+ * starting the HTTP server (for example the migration runner).
+ */
+export function parseDatabaseUrlEnv(source: NodeJS.ProcessEnv = process.env): DatabaseUrlEnv {
+  return parseWith(databaseUrlSchema, source);
+}
+
+function parseWith<T extends z.ZodType>(schema: T, source: NodeJS.ProcessEnv): z.output<T> {
+  const result = schema.safeParse(source);
 
   if (!result.success) {
     const details = result.error.issues
