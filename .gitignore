@@ -22,3 +22,11 @@ npm-debug.log*
 .DS_Store
 .idea/
 .vscode/
+
+# Local agent tooling (not committed)
+.agents/
+.claude/
+skills-lock.json
+
+# Lockfiles are only committed for the backend (Dockerfile runs npm ci there)
+frontend/package-lock.json

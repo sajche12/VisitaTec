@@ -1,5 +1,11 @@
-import 'dotenv/config';
+import { config } from 'dotenv';
 import { z } from 'zod';
+
+// The repository .env lives at the project root, one level above /backend.
+// When running from /backend (npm run db:migrate, db:seed, dev, ...), load it
+// explicitly; the default `dotenv/config` only looks in the current directory.
+// Real environment variables (docker compose, CI) always take precedence.
+config({ path: new URL('../../../.env', import.meta.url) });
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535),
