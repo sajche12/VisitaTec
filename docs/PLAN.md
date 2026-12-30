@@ -20,7 +20,7 @@
 
 ## Fase 0: Cimientos (semana 1)
 
-- [ ] **0.1** Repositorio público en GitHub: README inicial, licencia, `.gitignore`, `.env.example`, protección de `main`. Copiar `docs/` y `schema.dbml`.
+- [x] **0.1** Repositorio público en GitHub: README inicial, licencia, `.gitignore`, `.env.example`, protección de `main`. Copiar `docs/` y `schema.dbml`.
 - [ ] **0.2** `AGENTS.md` en la raíz y reglas del repositorio de Codewhale (`.codewhale/constitution.json`, generado con `/setup` y revisado).
 - [x] **0.3** ADR 0001 (Drizzle, ya redactado) y ADR 0002 (autenticación con JWT, ya redactado).
 - [x] **0.4** **T-01** Entorno local: `docker compose` con PostgreSQL, esqueleto de backend (Express + TS) con `GET /health`, esqueleto de frontend (Vite + React + TS + Tailwind).
@@ -108,3 +108,4 @@
 | 2026-12-26 | Documentación | Decisiones cerradas: autenticación con JWT (ADR 0002), npm y dos carpetas, README en español. | |
 | 2026-12-26 | Fase 0 | 0.5 Esquema Drizzle con migración 0000; 0.6 seed idempotente (T-03). | PR #3, #4. Migración verificada contra PostgreSQL real. |
 | 2026-12-30 | Fase 0 | 0.7 CI en GitHub Actions (T-02); 0.8 prueba de `CHECK` e índice parcial. | PR #6, #7. Job simulado en local; las primeras ejecuciones en GitHub quedaron en cola/canceladas por GitHub, pendiente confirmar verde. |
+| 2026-12-30 | Fase 0 | 0.1 README inicial en español, licencia MIT y protección de `main` (PR obligatorio + checks de CI, sin force push ni borrado). | Protección aplicada por API; requiere los checks "Backend" y "Frontend" en verde. |
