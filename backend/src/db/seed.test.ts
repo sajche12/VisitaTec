@@ -54,9 +54,8 @@ describe.skipIf(databaseUrl === undefined)('seed (integration)', () => {
     expect(second.usersSkipped).toBe(SEED_USERS.length);
     expect(second.companiesSkipped).toBe(SEED_COMPANIES.length);
 
+    const seedEmails = new Set(SEED_USERS.map((user) => user.email));
     const allUsers = await db.select().from(users);
-    expect(allUsers.filter((u) => u.email.endsWith('@visitatec.test'))).toHaveLength(
-      SEED_USERS.length,
-    );
+    expect(allUsers.filter((u) => seedEmails.has(u.email))).toHaveLength(SEED_USERS.length);
   });
 });
