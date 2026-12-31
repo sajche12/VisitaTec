@@ -35,7 +35,7 @@
 
 - [x] **1.1** HU-01 Registro de estudiante (RF-01, RNF-04).
 - [x] **1.2** HU-02 Inicio y cierre de sesión, con límite de peticiones (RF-02, RNF-07).
-- [ ] **1.3** HU-03 Middleware de autenticación y autorización por rol, con pruebas por rol y endpoint (RF-03, RNF-05).
+- [x] **1.3** HU-03 Middleware de autenticación y autorización por rol, con pruebas por rol y endpoint (RF-03, RNF-05).
 - [ ] **1.4** HU-04 Admin gestiona coordinadores (RF-04).
 - [ ] **1.5** Pantallas: registro, inicio de sesión y navegación según rol.
 - [ ] **1.6** `docs/roles-y-permisos.md`: matriz rol × recurso.
@@ -110,3 +110,4 @@
 | 2026-12-30 | Fase 0 | 0.7 CI en GitHub Actions (T-02); 0.8 prueba de `CHECK` e índice parcial. | PR #6, #7. Job simulado en local; las primeras ejecuciones en GitHub quedaron en cola/canceladas por GitHub, pendiente confirmar verde. |
 | 2026-12-30 | Fase 0 | 0.1 README inicial en español, licencia MIT y protección de `main` (PR obligatorio + checks de CI, sin force push ni borrado). | Protección aplicada por API; requiere los checks "Backend" y "Frontend" en verde. |
 | 2026-12-31 | Fase 1 | 1.1 Registro de estudiante con argon2 y JWT (HU-01); 1.2 login, logout y límite de peticiones en `/auth` (HU-02). | PR #10, #12; arreglo de CI por paralelismo en PR #11. 0.2 omitida (no se generó el archivo de constitución). |
+| 2026-12-31 | Fase 1 | 1.3 Middleware `authenticate` (JWT + `is_active` en BD) y `requireRole` con matriz rol × endpoint, más `GET /auth/me`. | Pruebas de 401/403/200 por rol; la matriz rol × recurso se documenta en 1.6. |
