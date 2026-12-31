@@ -52,6 +52,8 @@ const publicUserColumns = {
   createdAt: users.createdAt,
 };
 
+export { publicUserColumns };
+
 interface PgErrorCause {
   code?: string;
   constraint?: string;
