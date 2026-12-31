@@ -33,6 +33,12 @@ export interface LoginInput {
   password: string;
 }
 
+/** Loads the public user columns for an id, or undefined when it does not exist. */
+export async function getPublicUserById(db: Database, id: string): Promise<PublicUser | undefined> {
+  const [user] = await db.select(publicUserColumns).from(users).where(eq(users.id, id)).limit(1);
+  return user;
+}
+
 /** Same message for unknown email, wrong password and inactive account (RF-02). */
 export const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 
