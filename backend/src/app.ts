@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import type { Database } from './db/client.js';
+import { createAuthenticateMiddleware } from './middleware/authenticate.js';
 import { errorHandler } from './middleware/error-handler.js';
 import type { RateLimitConfig } from './middleware/rate-limit.js';
 import { createAuthRouter } from './routes/auth.routes.js';
@@ -16,6 +17,7 @@ export interface AppOptions {
 
 export function createApp(options: AppOptions): express.Express {
   const app = express();
+  const authenticate = createAuthenticateMiddleware(options.db, options.jwtSecret);
 
   app.use(cors({ origin: options.corsOrigin }));
   app.use(express.json());
@@ -26,6 +28,7 @@ export function createApp(options: AppOptions): express.Express {
     createAuthRouter({
       db: options.db,
       jwtSecret: options.jwtSecret,
+      authenticate,
       ...(options.authRateLimit === undefined ? {} : { rateLimit: options.authRateLimit }),
     }),
   );
