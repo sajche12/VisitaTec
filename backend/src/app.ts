@@ -4,6 +4,7 @@ import type { Database } from './db/client.js';
 import { createAuthenticateMiddleware } from './middleware/authenticate.js';
 import { errorHandler } from './middleware/error-handler.js';
 import type { RateLimitConfig } from './middleware/rate-limit.js';
+import { createAdminRouter } from './routes/admin.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 
@@ -32,6 +33,7 @@ export function createApp(options: AppOptions): express.Express {
       ...(options.authRateLimit === undefined ? {} : { rateLimit: options.authRateLimit }),
     }),
   );
+  app.use('/admin', createAdminRouter({ db: options.db, authenticate }));
 
   app.use(errorHandler);
 
