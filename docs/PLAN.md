@@ -37,7 +37,7 @@
 - [x] **1.2** HU-02 Inicio y cierre de sesión, con límite de peticiones (RF-02, RNF-07).
 - [x] **1.3** HU-03 Middleware de autenticación y autorización por rol, con pruebas por rol y endpoint (RF-03, RNF-05).
 - [x] **1.4** HU-04 Admin gestiona coordinadores (RF-04).
-- [ ] **1.5** Pantallas: registro, inicio de sesión y navegación según rol.
+- [x] **1.5** Pantallas: registro, inicio de sesión y navegación según rol.
 - [x] **1.6** `docs/roles-y-permisos.md`: matriz rol × recurso.
 
 ## Fase 2: Catálogo (semana 2 a 3)
@@ -113,3 +113,4 @@
 | 2026-12-31 | Fase 1 | 1.3 Middleware `authenticate` (JWT + `is_active` en BD) y `requireRole` con matriz rol × endpoint, más `GET /auth/me`. | Pruebas de 401/403/200 por rol; la matriz rol × recurso se documenta en 1.6. |
 | 2026-12-31 | Fase 1 | 1.4 Admin crea coordinadores y activa/desactiva cuentas (`/admin/coordinators`, `/admin/users/:id/active`), 403 para no-admin. | 10 pruebas de integración; la cuenta desactivada no puede iniciar sesión ni usar su token. |
 | 2026-12-31 | Fase 1 | 1.6 `docs/roles-y-permisos.md` con la matriz rol × recurso (endpoints hechos y planificados), reglas de `authenticate`/`requireRole` y RN-09. | Enlazado desde el README. |
+| 2026-12-31 | Fase 1 | 1.5 Pantallas de registro e inicio de sesión, sesión persistida con `/auth/me`, rutas protegidas y panel por rol (React Router). | 9 pruebas con Testing Library; formularios con autocomplete/semántica y errores accesibles (guía Modern Web Guidance). |
