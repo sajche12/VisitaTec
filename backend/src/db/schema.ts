@@ -21,6 +21,8 @@ import {
 
 export const userRoleEnum = pgEnum('user_role', ['student', 'coordinator', 'admin']);
 
+export type UserRole = (typeof userRoleEnum.enumValues)[number];
+
 export const visitStatusEnum = pgEnum('visit_status', [
   'draft',
   'published',
