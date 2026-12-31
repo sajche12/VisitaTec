@@ -13,8 +13,9 @@ const TEST_EMAILS = [
   'reg.test@visitatec.test',
   'reg.dupe-email@visitatec.test',
   'reg.dupe-carnet@visitatec.test',
+  'reg.login@visitatec.test',
 ];
-const TEST_CARNETS = ['REG0001', 'REG0002'];
+const TEST_CARNETS = ['REG0001', 'REG0002', 'REG0003'];
 
 interface RegisterErrorBody {
   error: string;
@@ -183,5 +184,119 @@ describe.skipIf(databaseUrl === undefined)('POST /auth/register (integration)', 
 
     expect(response.status).toBe(409);
     expect((response.body as RegisterErrorBody).error).toMatch(/university id/i);
+  });
+});
+
+async function registerLoginUser() {
+  await request(app).post('/auth/register').send({
+    fullName: 'Reg Login',
+    email: 'reg.login@visitatec.test',
+    universityId: 'REG0003',
+    password: 'Password123!',
+  });
+}
+
+describe.skipIf(databaseUrl === undefined)('POST /auth/login (integration)', () => {
+  beforeEach(async () => {
+    await cleanup();
+  });
+
+  it('logs in with valid credentials and returns a JWT', async () => {
+    await registerLoginUser();
+
+    const response = await request(app).post('/auth/login').send({
+      email: 'Reg.Login@Visitatec.test',
+      password: 'Password123!',
+    });
+
+    expect(response.status).toBe(200);
+    const body = response.body as RegisterSuccessBody;
+    expect(body.user).toMatchObject({
+      email: 'reg.login@visitatec.test',
+      role: 'student',
+      isActive: true,
+    });
+    expect(body.user).not.toHaveProperty('passwordHash');
+
+    const decoded = jwt.verify(body.token, JWT_SECRET) as jwt.JwtPayload;
+    expect(decoded.sub).toBe(body.user.id);
+    expect(decoded.role).toBe('student');
+  });
+
+  it('rejects a wrong password with a generic 401', async () => {
+    await registerLoginUser();
+
+    const response = await request(app).post('/auth/login').send({
+      email: 'reg.login@visitatec.test',
+      password: 'WrongPassword!',
+    });
+
+    expect(response.status).toBe(401);
+    expect((response.body as RegisterErrorBody).error).toBe('Invalid email or password');
+  });
+
+  it('uses the same generic message for an unknown email', async () => {
+    const response = await request(app).post('/auth/login').send({
+      email: 'nobody@visitatec.test',
+      password: 'Password123!',
+    });
+
+    expect(response.status).toBe(401);
+    expect((response.body as RegisterErrorBody).error).toBe('Invalid email or password');
+  });
+
+  it('rejects a deactivated account with the same generic 401', async () => {
+    await registerLoginUser();
+    await db
+      .update(users)
+      .set({ isActive: false })
+      .where(eq(users.email, 'reg.login@visitatec.test'));
+
+    const response = await request(app).post('/auth/login').send({
+      email: 'reg.login@visitatec.test',
+      password: 'Password123!',
+    });
+
+    expect(response.status).toBe(401);
+    expect((response.body as RegisterErrorBody).error).toBe('Invalid email or password');
+  });
+
+  it('rejects an invalid login payload with 400', async () => {
+    const response = await request(app).post('/auth/login').send({});
+
+    expect(response.status).toBe(400);
+    const body = response.body as RegisterErrorBody;
+    expect(body.error).toBe('ValidationError');
+    const fields = (body.details ?? []).map((detail) => detail.field);
+    expect(fields).toEqual(expect.arrayContaining(['email', 'password']));
+  });
+});
+
+describe('POST /auth/logout', () => {
+  it('acknowledges sign-out with 204 (stateless token)', async () => {
+    const response = await request(app).post('/auth/logout');
+
+    expect(response.status).toBe(204);
+  });
+});
+
+describe('auth rate limit (RNF-07)', () => {
+  it('responds 429 after too many auth requests from the same IP', async () => {
+    const limitedApp = createApp({
+      corsOrigin: 'http://localhost:5173',
+      db,
+      jwtSecret: JWT_SECRET,
+      authRateLimit: { windowMs: 60_000, max: 3 },
+    });
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const allowed = await request(limitedApp).post('/auth/login').send({});
+      expect(allowed.status).toBe(400);
+    }
+
+    const blocked = await request(limitedApp).post('/auth/login').send({});
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers['retry-after']).toBeDefined();
+    expect((blocked.body as RegisterErrorBody).error).toMatch(/too many requests/i);
   });
 });

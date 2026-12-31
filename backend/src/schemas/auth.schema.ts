@@ -8,3 +8,10 @@ export const registerStudentSchema = z.object({
 });
 
 export type RegisterStudentInput = z.infer<typeof registerStudentSchema>;
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(255),
+  password: z.string().min(1, 'Password is required').max(200),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
