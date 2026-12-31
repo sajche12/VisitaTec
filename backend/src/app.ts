@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import type { Database } from './db/client.js';
 import { errorHandler } from './middleware/error-handler.js';
+import type { RateLimitConfig } from './middleware/rate-limit.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 
@@ -9,6 +10,8 @@ export interface AppOptions {
   corsOrigin: string;
   db: Database;
   jwtSecret: string;
+  /** Overrides the auth rate limit (RNF-07); tests use a small limit. */
+  authRateLimit?: RateLimitConfig;
 }
 
 export function createApp(options: AppOptions): express.Express {
@@ -18,7 +21,14 @@ export function createApp(options: AppOptions): express.Express {
   app.use(express.json());
 
   app.use('/health', healthRouter);
-  app.use('/auth', createAuthRouter({ db: options.db, jwtSecret: options.jwtSecret }));
+  app.use(
+    '/auth',
+    createAuthRouter({
+      db: options.db,
+      jwtSecret: options.jwtSecret,
+      ...(options.authRateLimit === undefined ? {} : { rateLimit: options.authRateLimit }),
+    }),
+  );
 
   app.use(errorHandler);
 

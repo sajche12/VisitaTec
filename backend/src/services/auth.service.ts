@@ -28,6 +28,14 @@ export interface RegistrationResult {
   token: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+/** Same message for unknown email, wrong password and inactive account (RF-02). */
+export const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
+
 const publicUserColumns = {
   id: users.id,
   fullName: users.fullName,
@@ -105,4 +113,49 @@ export async function registerStudent(
 
   const token = signAccessToken({ sub: created.id, role: created.role }, jwtSecret);
   return { user: created, token };
+}
+
+/**
+ * Authenticates a user with email and password (HU-02, RF-02). Unknown email,
+ * wrong password and deactivated accounts get the same generic 401 so the
+ * response never reveals which part failed.
+ */
+export async function loginUser(
+  db: Database,
+  input: LoginInput,
+  jwtSecret: string,
+): Promise<RegistrationResult> {
+  const email = input.email.trim().toLowerCase();
+
+  const [user] = await db
+    .select({
+      ...publicUserColumns,
+      passwordHash: users.passwordHash,
+    })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
+  if (user === undefined) {
+    throw new AppError(401, INVALID_CREDENTIALS_MESSAGE);
+  }
+
+  const passwordMatches = await argon2.verify(user.passwordHash, input.password);
+
+  if (!passwordMatches || !user.isActive) {
+    throw new AppError(401, INVALID_CREDENTIALS_MESSAGE);
+  }
+
+  const publicUser: PublicUser = {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    universityId: user.universityId,
+    role: user.role,
+    isActive: user.isActive,
+    createdAt: user.createdAt,
+  };
+
+  const token = signAccessToken({ sub: publicUser.id, role: publicUser.role }, jwtSecret);
+  return { user: publicUser, token };
 }
