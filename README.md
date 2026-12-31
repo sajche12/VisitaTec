@@ -75,6 +75,7 @@ npm run build
 - [Requisitos](docs/requisitos.md): funcionales, reglas de negocio y no funcionales.
 - [Historias de usuario](docs/historias-de-usuario.md): criterios de aceptación.
 - [Base de datos](docs/base-de-datos.md): diccionario de datos, integridad y decisiones de diseño.
+- [Roles y permisos](docs/roles-y-permisos.md): matriz rol × recurso y cómo se aplica la autorización.
 - [ADR 0001](docs/adr/0001-drizzle-orm.md): Drizzle ORM como capa de acceso a datos.
 - [ADR 0002](docs/adr/0002-autenticacion.md): autenticación con JWT.
 
